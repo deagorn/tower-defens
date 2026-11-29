@@ -93,3 +93,60 @@ body:has(.editor-main) .main-inner,
 .editor-main .script-diff { overflow-x: auto; }
 .editor-main .block-head,
 .editor-main .step-head { min-width: 0; }
+
+/* Tower Defense Academy — aligned two-column script comparison.
+   Append this SAME snippet to the end of BOTH editor.css and course.css. */
+.script-diff:has(.tda-diff-table) {
+  display: block;
+  padding: 0 !important;
+  margin: 12px 0 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: normal !important;
+  background: #111827;
+  border: 1px solid #39455f;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.tda-diff-table {
+  display: block;
+  min-width: 640px; /* scroll only inside comparison on narrow screens */
+  width: 100%;
+  color: #dfe7f7;
+  font: 13px/1.55 Consolas, 'Cascadia Code', monospace;
+}
+.tda-diff-head, .tda-diff-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 0;
+}
+.tda-diff-head {
+  position: sticky;
+  top: 0;
+  background: #26314a;
+  border-bottom: 1px solid #455272;
+  color: #f4f0ff;
+  font: 700 13px/1.5 system-ui,sans-serif;
+}
+.tda-diff-head > span {padding: 11px 14px;}
+.tda-diff-head > span + span,
+.tda-diff-row > span + span {border-left: 1px solid #3b4864;}
+.tda-diff-cell {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 12px;
+  min-height: 1.55em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+.tda-diff-row:nth-child(2n+1) .tda-diff-same {background: rgba(255,255,255,.015);}
+.tda-diff-del {background: #512936; color: #ffabb7; text-decoration: line-through; text-decoration-color: #ff8fa4;}
+.tda-diff-add {background: #174a37; color: #9cf3bc;}
+.tda-diff-empty {background: #101625;}
+.tda-diff-row {border-bottom: 1px solid rgba(118,135,172,.1);}
+/* An editor preview can contain a comparison without a surrounding panel. */
+.history-editor .script-diff:has(.tda-diff-table) { width: 100%; }
