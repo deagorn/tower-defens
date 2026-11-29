@@ -54,6 +54,6 @@ function alignedRows(before,after){
 }
 export function diffMarkup(before,after){
   const rows=alignedRows(before,after);
-  const cell=(value,kind)=>`<span class="tda-diff-cell tda-diff-${kind}">${value===null?'&nbsp;':(escapeCode(value)||'&nbsp;')}</span>`;
-  return `<span class="tda-diff-table" role="table" aria-label="Порівняння старого і нового коду"><span class="tda-diff-head" role="row"><span role="columnheader">Старий код</span><span role="columnheader">Новий код</span></span>${rows.map(row=>`<span class="tda-diff-row" role="row">${cell(row.left,row.lk)}${cell(row.right,row.rk)}</span>`).join('')}</span>`;
+  const cell=(value,kind)=>`<div class="tda-diff-cell tda-diff-${kind}">${value===null?'&nbsp;':(escapeCode(value)||'&nbsp;')}</div>`;
+  return `<div class="tda-diff-table" role="table" aria-label="Порівняння старого і нового коду"><div class="tda-diff-head" role="row"><div role="columnheader">Старий код</div><div role="columnheader">Новий код</div></div>${rows.map(row=>`<div class="tda-diff-row" role="row">${cell(row.left,row.lk)}${cell(row.right,row.rk)}</div>`).join('')}</div>`;
 }
