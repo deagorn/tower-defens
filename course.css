@@ -450,3 +450,52 @@ body:has(#stepNav) .course-main img.course-image {
   color: inherit;
 }
 
+
+/* Порівняння версій Lua-скриптів */
+
+.course-main #blocks .script-diff {
+  display: block;
+  padding: 12px;
+  background: #111827;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.course-main #blocks .script-diff-line {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+/* Додані рядки */
+.course-main #blocks .script-diff-line.add {
+  background: #173d32;
+  color: #8ff0bc;
+}
+
+/* Видалені рядки */
+.course-main #blocks .script-diff-line.del {
+  background: #48232c;
+  color: #ff9aa9;
+}
+
+/* Перекреслюємо видалений код */
+.course-main #blocks .script-diff-line.del .script-diff-code {
+  text-decoration: line-through;
+}
+
+/* Рядки без змін */
+.course-main #blocks .script-diff-line.same {
+  color: #aebbd4;
+}
+
+/* Відступ перед кодом */
+.course-main #blocks .script-diff-prefix {
+  display: inline-block;
+  width: 22px;
+  user-select: none;
+}
