@@ -17,40 +17,75 @@ export function collectVersions(lessons,scriptKey){
 export function precedingVersion(lessons,scriptKey,lessonNumber,stepIndex,blockIndex){
   return collectVersions(lessons,scriptKey).filter(v=>v.lessonNumber<lessonNumber||(v.lessonNumber===lessonNumber&&(v.stepIndex<stepIndex||(v.stepIndex===stepIndex&&v.blockIndex<blockIndex)))).at(-1)||null;
 }
-export function lineDiff(before,after){
-  const a=String(before||'').replace(/\r\n?/g,'\n').split('\n');
-  const b=String(after||'').replace(/\r\n?/g,'\n').split('\n');
-  if(a.length*b.length>70000){return [{kind:'info',text:'Скрипт завеликий для порівняння окремих рядків.'}];}
-  const dp=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
-  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
-  const result=[];let i=0,j=0;
-  while(i<a.length||j<b.length){
-    if(i<a.length&&j<b.length&&a[i]===b[j]){result.push({kind:'same',text:a[i]});i++;j++;}
-    else if(j<b.length&&(i===a.length||dp[i][j+1]>=dp[i+1][j]))result.push({kind:'add',text:b[j++]});
-    else result.push({kind:'del',text:a[i++]});
-  }
-  return result;
+// Compare complete script versions, keeping matching lines aligned.
+// Unchanged lines are not highlighted, even if lines were inserted above them.
+const splitLines = code => String(code ?? '').replace(/\r\n?/g,'\n').split('\n');
+const normalized = line => line.trim().replace(/\s+/g,' ');
+const trivial = line => /^(?:|end[);]*|else|then|[{}()]+)$/.test(line);
+function similarity(a,b){
+  if(a===b)return 1;
+  if(!a||!b)return 0;
+  // Bigrams reward lines with the same structure but edited variable names/arguments.
+  const pairs = str => {const counts=new Map();for(let i=0;i<str.length-1;i++){const key=str.slice(i,i+2);counts.set(key,(counts.get(key)||0)+1)}return counts};
+  if(a.length<2||b.length<2)return 0;
+  const x=pairs(a),y=pairs(b);let shared=0;
+  for(const [p,n] of x)shared+=Math.min(n,y.get(p)||0);
+  return 2*shared/(a.length+b.length-2);
 }
-// Align each change-run, putting corresponding removed/added lines at the same height.
-// Unchanged lines form alignment anchors. Missing lines are truly empty cells.
+function matchScore(oldLine,newLine){
+  const a=normalized(oldLine),b=normalized(newLine);
+  if(a===b)return trivial(a)?4:70+Math.min(35,a.length/4);
+  if(trivial(a)||trivial(b))return -1;
+  const sim=similarity(a,b);
+  return sim>=0.78?25+sim*20:-1;
+}
+// Weighted alignment: meaningful shared lines take precedence over repeated `end`
+// and blank lines, preserving their actual horizontal alignment in both columns.
 function alignedRows(before,after){
-  const differences=lineDiff(before,after);
-  if(differences.some(x=>x.kind==='info')){
-    const a=String(before||'').split(/\r?\n/),b=String(after||'').split(/\r?\n/);
-    return Array.from({length:Math.max(a.length,b.length)},(_,i)=>({left:a[i]??null,right:b[i]??null,lk:'same',rk:'same'}));
+  const a=splitLines(before),b=splitLines(after),n=a.length,m=b.length;
+  if(n*m>70000)return [{left:'Скрипт завеликий для порівняння.',right:'Скрипт завеликий для порівняння.',lk:'same',rk:'same'}];
+  const score=Array.from({length:n+1},()=>new Float64Array(m+1));
+  const direction=Array.from({length:n},()=>new Uint8Array(m));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){
+    const match=matchScore(a[i],b[j]);
+    const paired=match>=0?match+score[i+1][j+1]:-Infinity;
+    const skipOld=score[i+1][j],skipNew=score[i][j+1];
+    if(paired>=skipOld&&paired>=skipNew){score[i][j]=paired;direction[i][j]=1;}
+    else if(skipOld>=skipNew){score[i][j]=skipOld;direction[i][j]=2;}
+    else{score[i][j]=skipNew;direction[i][j]=3;}
   }
-  const rows=[];let removed=[],added=[];
+  const rows=[];let i=0,j=0,removed=[],added=[];
   const flush=()=>{
     const count=Math.max(removed.length,added.length);
-    for(let i=0;i<count;i++)rows.push({left:removed[i]??null,right:added[i]??null,lk:removed[i]===undefined?'empty':'del',rk:added[i]===undefined?'empty':'add'});
+    for(let k=0;k<count;k++)rows.push({
+      left:removed[k]??null,right:added[k]??null,
+      lk:removed[k]===undefined?'empty':'del',
+      rk:added[k]===undefined?'empty':'add'
+    });
     removed=[];added=[];
   };
-  for(const x of differences){
-    if(x.kind==='same'){flush();rows.push({left:x.text,right:x.text,lk:'same',rk:'same'});}
-    else if(x.kind==='del')removed.push(x.text);
-    else if(x.kind==='add')added.push(x.text);
+  while(i<n||j<m){
+    if(i<n&&j<m&&direction[i][j]===1){
+      flush();
+      const same=normalized(a[i])===normalized(b[j]);
+      rows.push({left:a[i],right:b[j],lk:same?'same':'del',rk:same?'same':'add'});
+      i++;j++;
+    }else if(i<n&&(j===m||direction[i][j]===2)){removed.push(a[i++]);}
+    else if(j<m){added.push(b[j++]);}
   }
   flush();return rows;
+}
+// Legacy API retained for any other code importing lineDiff.
+export function lineDiff(before,after){
+  const result=[];
+  for(const row of alignedRows(before,after)){
+    if(row.lk==='same'&&row.rk==='same')result.push({kind:'same',text:row.left});
+    else{
+      if(row.lk==='del')result.push({kind:'del',text:row.left});
+      if(row.rk==='add')result.push({kind:'add',text:row.right});
+    }
+  }
+  return result;
 }
 export function diffMarkup(before,after){
   const rows=alignedRows(before,after);
