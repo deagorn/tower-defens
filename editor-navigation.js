@@ -73,7 +73,7 @@
 
   function selectStep(index,scroll=false) {
     const steps=all('#stepsEditor > .step-card');
-    if(!steps.length) {current=0;refresh();return;}
+    if(!steps.length) {current=0;updatePager(0);return;}
     current=Math.max(0,Math.min(index,steps.length-1));
     steps.forEach((node,i)=>node.classList.toggle('tda-step-active',i===current));
     all('.tda-step-choice').forEach((node,i)=>{
@@ -122,7 +122,7 @@
       choice.append(number,label);
       navList.append(choice);
       // Заголовок навігації оновлюється під час введення без перерендеру всіх кроків.
-      input?.addEventListener('input',()=>{label.textContent=input.value.trim()||`Крок ${i+1}`;});
+      if(input) input.oninput=()=>{label.textContent=input.value.trim()||`Крок ${i+1}`;};
     });
     selectStep(current);
   }

@@ -216,3 +216,22 @@ body:has(.editor-main) .main-inner,
 
 .tda-optin-control {display:flex!important;align-items:center;gap:10px;padding:12px 14px;margin:12px 0;border:1px solid #495679;border-radius:10px;background:#18233a;color:#e1dafa;font-weight:650;}
 .tda-optin-control input {flex:0 0 auto;accent-color:#9476ee;}
+
+/* v5.7 — безпечний імпорт та перенесення кроків */
+.lesson-operation-dialog{width:min(580px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:1px solid #7662b2;border-radius:18px;background:#151d34;color:#edf0ff;padding:24px;box-shadow:0 18px 80px #0009}
+.lesson-operation-dialog::backdrop{background:#060a18bb;backdrop-filter:blur(3px)}
+.lesson-operation-dialog h2{margin:0 0 12px;font-size:22px;color:#e8ddff}
+.lesson-operation-dialog p{line-height:1.55;margin:10px 0;color:#bac7e3;font-size:14px}
+.lesson-operation-dialog label{font-size:14px;line-height:1.5}
+.lesson-operation-dialog select{width:100%;margin:6px 0 12px;padding:11px;border:1px solid #4c537b;border-radius:9px;background:#0e172b;color:#edf0ff}
+.lesson-operation-dialog fieldset{border:1px solid #404b6b;border-radius:10px;padding:12px;margin:12px 0;min-width:0}
+.lesson-operation-dialog legend{color:#c6b6ff;font-weight:700;font-size:13px}
+.lesson-operation-dialog .operation-choice{display:flex;align-items:flex-start;gap:9px;padding:7px 0;cursor:pointer}
+.lesson-operation-dialog input[type=radio],.lesson-operation-dialog input[type=checkbox]{accent-color:#a78bfa;flex:none;width:16px;height:16px;margin-top:3px}
+.lesson-operation-dialog .operation-list{max-height:34vh;overflow:auto;padding:0 8px}
+.lesson-operation-dialog .operation-list label{overflow-wrap:anywhere}
+.lesson-operation-dialog .operation-info{border:1px solid #544a77;background:#20243f;border-radius:10px;padding:10px 12px;color:#ddd3ff;white-space:pre-line}
+.lesson-operation-dialog .operation-info.is-warning{border-color:#9b7752;color:#ffe1b5;background:#32283a}
+.lesson-operation-dialog .button-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.lesson-operation-dialog .operation-select-all{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.editor-main .section-head{gap:10px;flex-wrap:wrap}
