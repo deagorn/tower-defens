@@ -566,3 +566,19 @@ body:has(#stepNav) .course-main img.course-image {
 .tda-optin-control {display:flex!important;align-items:center;gap:10px;padding:12px 14px;margin:12px 0;border:1px solid #495679;border-radius:10px;background:#18233a;color:#e1dafa;font-weight:650;}
 .tda-optin-control input {flex:0 0 auto;accent-color:#9476ee;}
 
+
+/* V5.8 — teacher-only preview navigation and catalog */
+#teacherRail[hidden],#teacherNav[hidden],#teacherCatalog[hidden],#courseBack[hidden]{display:none!important}
+#teacherRail{display:grid;gap:7px}
+#teacherRail .role{padding:10px 12px}
+.teacher-preview-nav{padding:18px 20px;margin-bottom:24px}
+.teacher-preview-top,.teacher-preview-controls,.teacher-preview-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.teacher-preview-controls{margin-top:14px;align-items:flex-end}
+.teacher-preview-controls .field{min-width:0;flex:1 1 260px}
+.teacher-preview-controls select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.teacher-preview-pager{border-top:1px solid #303c5c;margin-top:15px;padding-top:13px}
+.teacher-preview-nav a:focus-visible,#teacherCatalog a:focus-visible{outline:2px solid #b6a4ff;outline-offset:3px}
+.teacher-catalog-grid .lesson-card{min-width:0;overflow-wrap:anywhere}
+.teacher-catalog-grid .bottom{justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.teacher-catalog-grid a.primary{color:#fff}
+@media(max-width:700px){.teacher-preview-nav{padding:14px}.teacher-preview-controls .button-row{width:100%}.teacher-preview-pager{gap:8px}.teacher-preview-pager>*{flex:1;text-align:center;padding:10px 8px}.teacher-preview-top .tag{font-size:11px}}

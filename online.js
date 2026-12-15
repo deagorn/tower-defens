@@ -36,7 +36,7 @@ function status(text){$('#connectionState').textContent=text}
 function renderMissing(){status('● НЕМАЄ ПРОФІЛЮ');$('#app').innerHTML=`<div class="panel"><h2>Акаунт ще не прив’язано до Academy</h2><p>Твій Clerk ID: <code>${esc(myId(ctx.clerk))}</code></p><p>Викладач повинен додати цей ID у таблицю profiles. Якщо це твій викладацький акаунт — виконай початкове налаштування в Supabase за інструкцією README.</p><button class="secondary" id="logout">Вийти</button></div>`}
 function render(){
  status('● ОНЛАЙН');$('#crumb').textContent='ACADEMY / '+(profile.role==='teacher'?'ПАНЕЛЬ ВИКЛАДАЧА':'КАБІНЕТ УЧНЯ');
- $('#roleButtons').innerHTML=`<div class="role active">${profile.role==='teacher'?'⚙ Панель викладача':'◈ Кабінет учня'}</div>${profile.role==='teacher'?'<a class="role" href="editor.html">✎ Редактор уроків</a>':''}<button class="secondary" id="logout">Вийти</button>`;
+ $('#roleButtons').innerHTML=`<div class="role active">${profile.role==='teacher'?'⚙ Панель викладача':'◈ Кабінет учня'}</div>${profile.role==='teacher'?'<a class="role" href="course.html?preview=1">📚 Перегляд уроків</a><a class="role" href="editor.html">✎ Редактор уроків</a>':''}<button class="secondary" id="logout">Вийти</button>`;
  $('#app').innerHTML=profile.role==='teacher'?teacherHTML():studentHTML();
 }
 // Звіт рахується виключно за опублікованими, відкритими для групи уроками.
@@ -71,7 +71,7 @@ function teacherHTML(){
  const progressFor=id=>progress.filter(p=>p.student_id===id).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
  const lastActivity=s=>progressFor(s.clerk_id)[0]?.updated_at;
  return `<div class="hero"><div><span class="eyebrow">КЕРУВАННЯ НАВЧАННЯМ · V5.3</span><h1>Панель <em>викладача</em></h1><p>Редагуй групи та переглядай прогрес кожного учня. Усі зміни зберігаються у Supabase.</p></div><span class="pill">Захищений доступ</span></div>
- <div class="button-row" style="margin:0 0 20px"><a class="primary" href="editor.html">✎ Відкрити редактор уроків →</a></div><div class="stats"><div class="stat"><span>Активних груп</span><b>${groups.filter(g=>!g.is_archived).length}</b></div><div class="stat"><span>Учнів</span><b>${students.length}</b></div><div class="stat"><span>Уроків у плані</span><b>16</b></div></div>
+ <div class="button-row" style="margin:0 0 20px"><a class="primary" href="course.html?preview=1">📚 Перегляд уроків →</a><a class="secondary" href="editor.html">✎ Відкрити редактор уроків →</a></div><div class="stats"><div class="stat"><span>Активних груп</span><b>${groups.filter(g=>!g.is_archived).length}</b></div><div class="stat"><span>Учнів</span><b>${students.length}</b></div><div class="stat"><span>Уроків у плані</span><b>16</b></div></div>
  <div class="section-head"><h2>Мої групи</h2></div>
  <div class="archive-tabs"><button class="secondary ${groupView==='active'?'selected':''}" data-view="active">Активні (${groups.filter(x=>!x.is_archived).length})</button><button class="secondary ${groupView==='archived'?'selected':''}" data-view="archived">📦 Архів (${groups.filter(x=>x.is_archived).length})</button></div>
  <div class="panel archive-search"><label>Знайти групу або учня (у вибраному розділі)<input id="group-search" value="${esc(groupSearch)}" placeholder="Назва групи, ім'я, логін"></label></div>
